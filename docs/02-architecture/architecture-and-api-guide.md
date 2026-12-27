@@ -6,14 +6,21 @@ Welcome to the comprehensive architecture guide for **Enviora**. This document e
 
 ## 1. How to View Your Database Tables
 
-Your local development database uses H2 configured with file persistence (`./target/enviora_local_db`). All registered users stay saved even if you restart the application.
+The default `dev` profile uses the Docker PostgreSQL database on `localhost:5433`. To inspect it, run this from the repository root:
+
+```bash
+docker compose exec postgres psql -U enviora_user -d enviora_db -c "SELECT id, name, email, status, created_at FROM users;"
+```
+
+The optional `local` profile uses a separate H2 file database (`./target/enviora_local_db`) instead. Its accounts are not shared with PostgreSQL, and `mvn clean` deletes it. The steps below apply to the `local` profile only.
 
 ### Step-by-Step Instructions
 
 1. Start the API server:
    ```bash
    cd apps/api
-   mvn spring-boot:run -Dspring-boot.run.profiles=local
+   set -a; . ../../.env; set +a
+   PORT=8080 mvn spring-boot:run -Dspring-boot.run.profiles=local
    ```
 2. Open your browser and go to:
    👉 **`http://localhost:8080/api/v1/h2-console`**

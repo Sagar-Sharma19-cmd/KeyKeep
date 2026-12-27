@@ -2,7 +2,7 @@
 
 - **Authentication**: Password authentication with BCrypt hashing + Google OAuth 2.0 / OpenID Connect.
 - **Authorization**: Server-side role checks at controller & service layers.
-- **Secret Encryption**: AES-256-GCM Envelope encryption.
+- **Secret Encryption**: AES-256-GCM envelope encryption (see [encryption.md](encryption.md)).
 - **Zero Plaintext Logs**: Explicit log filtering and zero secret/token logging policy.
 
 ---
@@ -83,3 +83,38 @@ Enviora Access Token (JWT)
 4. **OAuth-Only Accounts**: OAuth users have `password_hash = NULL`. Fake or dummy password hashes are strictly forbidden.
 5. **Unified Token System**: Enviora issues its standard signed JWT access token upon successful OAuth completion. Google access tokens are **never stored** and **never returned** to the frontend.
 6. **Backend Credential Isolation**: Google `CLIENT_SECRET` is kept strictly within backend environment variables.
+
+---
+
+## 4. API Security Configuration
+
+1. **JWT signing key**: `JWT_SECRET` has no default. The API refuses to start if it is missing or shorter than 32 bytes.
+2. **Unauthenticated API requests**: Return a JSON `401`. Google sign-in starts only from `GET /api/v1/auth/oauth2/google`.
+3. **CORS**: Only origins listed in `CORS_ALLOWED_ORIGINS` (comma-separated, default `http://localhost:3000`) are accepted. The `*` wildcard is rejected at startup because credentials are enabled.
+
+---
+
+## 5. Tenant Isolation
+
+1. **One access check**: Every organization-scoped operation calls `OrganizationAccessService.requireActiveMembership(userId, organizationId)`. Only `ACTIVE` memberships grant access.
+2. **No disclosure**: Organizations the user cannot access return the same `404` as organizations that do not exist.
+3. **Immediate revocation**: Membership is read from the database on every request. User status is too, so suspending a user invalidates tokens already issued.
+4. **Frontend selection is not authorization**: The browser stores only the last selected organization ID as a preference.
+5. **Roles**: `OrganizationAccessService.requireRole` checks the membership's role. Every member can read projects. `OWNER`, `ADMIN` and `MEMBER` can create and update them, and only `OWNER` and `ADMIN` can archive and restore them. A member without the role gets `403`.
+6. **Projects and environments**: A project is authorized through the organization stored in its own row, never through one sent by the client. Environments are looked up by their ID and project together, and secrets by their ID and environment together.
+
+---
+
+## 6. Secrets
+
+| Action | `OWNER` | `ADMIN` | `MEMBER` | `VIEWER` |
+|---|---|---|---|---|
+| List, search and read metadata and version history | Yes | Yes | Yes | Yes |
+| Reveal the current value | Yes | Yes | Yes | No |
+| Create, change, restore a version, archive, restore | Yes | Yes | No | No |
+
+1. **One way to read a value**: Only `POST .../reveal` returns one. Every other response contains metadata only, and no response contains encrypted data or key details.
+2. **Audit**: Creating, revealing, changing, restoring and archiving each store an `audit_logs` entry in the same transaction. If the entry cannot be stored, the value is not returned. Entries hold identifiers only, and a PostgreSQL trigger prevents changing or deleting them. Refused attempts are not recorded, and there is no page or endpoint for reading the log yet.
+3. **Logging**: `SecretValue` hides itself in logs. A test runs every operation with verbose logging and checks the output.
+4. **Browser**: Values are kept in component state only, never in browser storage, the address or the query cache. They disappear after 30 seconds and when the user leaves the page. A copied value stays in the system clipboard, which the page cannot clear.
+5. **Names and descriptions are not encrypted.**

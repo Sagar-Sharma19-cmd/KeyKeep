@@ -85,10 +85,11 @@ GOOGLE_REDIRECT_URI=http://localhost:8080/api/v1/auth/oauth2/code/google
    ```
 2. Run backend Spring Boot with your Google Client ID/Secret:
    ```bash
+   cd apps/api
+   set -a; . ../../.env; set +a
    export GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com"
    export GOOGLE_CLIENT_SECRET="your-client-secret"
-   cd apps/api
-   mvn spring-boot:run -Dspring-boot.run.profiles=local
+   PORT=8080 mvn spring-boot:run -Dspring-boot.run.profiles=dev
    ```
 3. Run frontend Next.js app:
    ```bash

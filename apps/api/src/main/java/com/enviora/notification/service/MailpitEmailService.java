@@ -32,17 +32,6 @@ public class MailpitEmailService implements EmailService {
     public void sendVerificationEmail(String toEmail, String recipientName, String rawToken) {
         String verificationUrl = frontendUrl + "/verify-email?token=" + rawToken;
 
-        // Print bright yellow highlighted terminal banner for local development
-        String yellowHighlighter = "\n" +
-            "\u001B[33;1m========================================================================================\u001B[0m\n" +
-            "\u001B[43m\u001B[30m [LOCAL DEV VERIFICATION EMAIL LINK] \u001B[0m  \u001B[36;1mRecipient:\u001B[0m " + toEmail + "\n" +
-            "\u001B[33;1mCLICK OR COPY THIS LINK TO VERIFY ACCOUNT:\u001B[0m\n" +
-            "\u001B[43m\u001B[30m " + verificationUrl + " \u001B[0m\n" +
-            "\u001B[33;1m========================================================================================\u001B[0m\n";
-
-        System.out.println(yellowHighlighter);
-        log.info("[LOCAL DEV VERIFICATION LINK] User: {} | Link: {}", toEmail, verificationUrl);
-
         String htmlContent = buildEmailHtml(recipientName, verificationUrl, expirationMinutes);
 
         try {
@@ -51,13 +40,14 @@ public class MailpitEmailService implements EmailService {
 
             helper.setFrom(mailFrom);
             helper.setTo(toEmail);
-            helper.setSubject("Verify your Enviora account");
+            helper.setSubject("Verify your KeyKeep account");
             helper.setText(htmlContent, true);
 
             mailSender.send(message);
             log.info("Verification email successfully dispatched to recipient: {}", toEmail);
         } catch (Exception e) {
-            log.warn("SMTP server not active. Local verification link printed above for testing.");
+            // The message body contains the raw token, so log only the failure type.
+            log.warn("Verification email could not be sent: {}", e.getClass().getSimpleName());
         }
     }
 
@@ -77,16 +67,16 @@ public class MailpitEmailService implements EmailService {
             </head>
             <body>
               <div class="container">
-                <div class="brand">Enviora — Developer Secrets Platform</div>
+                <div class="brand">KeyKeep: Secrets management for developers</div>
                 <h2>Verify your email address</h2>
                 <p>Hello %s,</p>
-                <p>Thank you for registering with Enviora. Please click the button below to verify your email address and activate your account:</p>
+                <p>Thank you for registering with KeyKeep. Please click the button below to verify your email address and activate your account:</p>
                 <a href="%s" class="button">Verify Email Address</a>
                 <p style="font-size: 13px; color: #cbd5e1;">This link will expire in %d minutes.</p>
-                <p style="font-size: 13px; color: #cbd5e1;">If you did not create an account on Enviora, no further action is required.</p>
+                <p style="font-size: 13px; color: #cbd5e1;">If you did not create an account on KeyKeep, no further action is required.</p>
                 <div class="footer">
                   <p>Security Notice: Never share this verification link with anyone.</p>
-                  <p>&copy; Enviora Security Team</p>
+                  <p>&copy; KeyKeep</p>
                 </div>
               </div>
             </body>
