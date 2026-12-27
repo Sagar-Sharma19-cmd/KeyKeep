@@ -193,7 +193,7 @@ public class AuthService {
             throw new ApiException("Invalid email or password", HttpStatus.UNAUTHORIZED);
         }
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(user.getId().toString());
 
         UserResponse userResponse = new UserResponse(
                 user.getId(),

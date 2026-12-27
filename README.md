@@ -124,9 +124,13 @@ docker compose ps
 ```bash
 cd apps/api
 
-mvn clean compile
-mvn spring-boot:run
+set -a; . ../../.env; set +a
+PORT=8080 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
+
+The `dev` profile connects to the Docker PostgreSQL database on `localhost:5433`. The `local` profile uses a separate H2 file database, so accounts are not shared between the two.
+
+`POSTGRES_PASSWORD`, `JWT_SECRET` (at least 32 bytes, generate one with `openssl rand -base64 48`) and `KEYKEEP_KEK` (exactly 32 bytes, generate one with `openssl rand -base64 32`) must be set in `.env`; the API will not start without them. `KEYKEEP_KEK` encrypts all stored secrets: keep a backup and do not replace it, or the secrets become unreadable (see [Secret Encryption](docs/05-security/encryption.md)). Spring Boot does not read `.env` automatically, so the commands above export it first. `PORT=8080` is set explicitly because `PORT` in `.env` is the frontend port. Keep the same `JWT_SECRET` between restarts, otherwise existing logins become invalid.
 
 ### 5. Start the frontend
 
@@ -186,8 +190,8 @@ Our development principles:
 - [x] Repository initialization
 - [ ] Authentication and user management
 - [ ] Organization management
-- [ ] Project and environment management
-- [ ] Secure secrets management
+- [x] Project and environment management
+- [x] Secure secrets management
 - [ ] Role-based access control
 - [ ] Audit logs and secret versioning
 - [ ] Developer API and CLI

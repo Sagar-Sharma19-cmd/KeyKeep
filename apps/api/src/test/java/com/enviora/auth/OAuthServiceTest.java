@@ -44,7 +44,7 @@ class OAuthServiceTest {
     @BeforeEach
     void setUp() {
         jwtService = new JwtService();
-        ReflectionTestUtils.setField(jwtService, "jwtSecret", "dGhpc19pc19hX3NhbXBsZV9kZXZlbG9wbWVudF9qd3Rfc2VjcmV0X2tleV9mb3JfZW52aW9yYV9wbGF0Zm9ybV8xMjM0NTY3ODkw");
+        ReflectionTestUtils.setField(jwtService, "jwtSecret", "test-only-jwt-signing-key-not-used-outside-automated-tests");
         ReflectionTestUtils.setField(jwtService, "accessTokenExpirationMs", 900000L);
 
         oAuthService = new OAuthService(userRepository, identityRepository, jwtService);

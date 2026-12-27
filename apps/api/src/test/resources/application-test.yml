@@ -29,11 +29,12 @@ spring:
 
 app:
   jwt:
-    secret: dGhpc19pc19hX3NhbXBsZV9kZXZlbG9wbWVudF9qd3Rfc2VjcmV0X2tleV9mb3JfZW52aW9yYV9wbGF0Zm9ybV8xMjM0NTY3ODkw
+    secret: test-only-jwt-signing-key-not-used-outside-automated-tests
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
   security:
     cors:
       allowed-origins: http://localhost:3000
   encryption:
-    master-key: c2FtcGxlX21hc3Rlcl9lbmNyeXB0aW9uX2tleV8zMmJ5dGVzIQ==
+    # Decodes to readable text. Not used outside automated tests.
+    kek: dGVzdC1vbmx5LWtlay1uZXZlci11c2UtZm9yLXJlYWw=

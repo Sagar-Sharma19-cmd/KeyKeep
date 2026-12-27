@@ -11,3 +11,7 @@
 ## ADR 003: Redis strictly for Non-Authoritative Data
 * **Decision**: Redis must never store authoritative secrets.
 * **Rationale**: Cache eviction or Redis cluster restart must not lead to secret data loss.
+
+## ADR 004: Envelope Encryption behind a Key Provider
+* **Decision**: Encrypt every secret version with its own data key. A `KeyProvider` interface protects those keys, for now with a master key from the environment.
+* **Rationale**: Development needs no cloud account, and a key service can replace the local provider without changes to secrets or the API.

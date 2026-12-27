@@ -88,7 +88,7 @@ public class OAuthService {
         }
 
         // Issue standard Enviora JWT access token
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(user.getId().toString());
 
         UserResponse userResponse = new UserResponse(
                 user.getId(),

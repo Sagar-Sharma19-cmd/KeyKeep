@@ -45,3 +45,14 @@ coverage/
 # OS / Temp
 Thumbs.db
 tmp/
+
+
+# TypeScript build metadata
+*.tsbuildinfo
+
+# Unidentified local binary - do not commit
+/java.util.Map
+
+
+# Local Claude Code skills and configuration
+.claude/

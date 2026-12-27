@@ -4,14 +4,14 @@ spring:
       on-profile: dev
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:enviora_db}}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:enviora_db}}
     username: ${POSTGRES_USER:enviora_user}
-    password: ${POSTGRES_PASSWORD:enviora_dev_password_change_me}
+    password: ${POSTGRES_PASSWORD}
 
   jpa:
     show-sql: true
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate # Flyway owns the schema
 
 logging:
   level:

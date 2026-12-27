@@ -1,11 +1,31 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Funnel_Display, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui/toaster";
+import { siteConfig } from "@/config/site";
+import { THEME_SCRIPT } from "@/lib/theme/theme";
 import { QueryProvider } from "@/providers/query-provider";
 
+const display = Funnel_Display({ subsets: ["latin"], variable: "--font-display" });
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
+
 export const metadata: Metadata = {
-  title: "Enviora — Developer Secrets Platform",
-  description: "Secure, audit-ready secrets management platform for engineering teams across projects and environments.",
+  metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
+  title: {
+    default: `${siteConfig.name}: ${siteConfig.tagline.replace(/\.$/, "")}`,
+    template: `%s · ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
   keywords: ["secrets management", "developer tools", "security", "environment variables", "vault"],
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5F2EB" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0C17" },
+  ],
 };
 
 export default function RootLayout({
@@ -14,9 +34,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-background font-sans antialiased text-foreground">
+    // THEME_SCRIPT adds the "dark" class before React hydrates.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-dvh font-sans">
         <QueryProvider>{children}</QueryProvider>
+        <Toaster />
       </body>
     </html>
   );
